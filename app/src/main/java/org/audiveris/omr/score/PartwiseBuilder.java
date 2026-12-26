@@ -326,7 +326,7 @@ public class PartwiseBuilder
     /** Factory for ProxyMusic entities. */
     private final ObjectFactory factory = new ObjectFactory();
 
-    /** MusicXML numbers of the wedges that are still open. */
+    /** MusicXML number of each complete wedge. */
     private final Map<WedgeInter, Integer> wedgeNumbers = new HashMap<>();
 
     //~ Constructors -------------------------------------------------------------------------------
@@ -3479,27 +3479,14 @@ public class PartwiseBuilder
     private int wedgeNumber (WedgeInter wedge)
     {
         if (wedge.getChord(RIGHT) == null) {
-            return 5; // Start only
+            return 15; // Start only
         }
 
         if (wedge.getChord(LEFT) == null) {
-            return 6; // Stop only
+            return 16; // Stop only
         }
 
-        Integer num = wedgeNumbers.remove(wedge); // Second end of the wedge
-
-        if (num == null) {
-            // First free number. MuseScore 3 ignores the ones above 6
-            num = 1;
-
-            while (num == 5 || num == 6 || wedgeNumbers.containsValue(num)) {
-                num++;
-            }
-
-            wedgeNumbers.put(wedge, num);
-        }
-
-        return num;
+        return wedgeNumbers.computeIfAbsent(wedge, w -> wedgeNumbers.size() % 14 + 1);
     }
 
     //-------------//
