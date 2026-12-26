@@ -67,6 +67,7 @@ import org.audiveris.omr.sig.inter.FingeringInter;
 import org.audiveris.omr.sig.inter.HeadChordInter;
 import org.audiveris.omr.sig.inter.HeadInter;
 import org.audiveris.omr.sig.inter.Inter;
+import org.audiveris.omr.sig.inter.Inters;
 import org.audiveris.omr.sig.inter.KeyInter;
 import org.audiveris.omr.sig.inter.LyricItemInter;
 import org.audiveris.omr.sig.inter.MarkerInter;
@@ -3765,7 +3766,10 @@ public class PartwiseBuilder
         {
             final SIGraph sig = measure.getStack().getSystem().getSig();
 
-            for (Inter inter : sig.inters(WedgeInter.class)) {
+            final List<Inter> wedges = sig.inters(WedgeInter.class);
+            Collections.sort(wedges, Inters.byAbscissa);
+
+            for (Inter inter : wedges) {
                 WedgeInter wedge = (WedgeInter) inter;
 
                 for (HorizontalSide side : HorizontalSide.values()) {
@@ -3779,7 +3783,8 @@ public class PartwiseBuilder
                 }
             }
 
-            // Sort by time offset, and for same offset, ensure START (LEFT) comes before STOP (RIGHT)
+            // Sort by time offset, and for same offset, keep the order of wedges by abscissa:
+            // a wedge is stopped before the next one is started
             // A chord whose rhythm could not be resolved has no time offset:
             // its wedge events go last, they are flushed at the end of the measure
             Collections.sort(
@@ -3795,10 +3800,7 @@ public class PartwiseBuilder
                                 return cmp;
                             }
                         }
-                        if (w1.side == w2.side) {
-                            return 0;
-                        }
-                        return (w1.side == LEFT) ? -1 : 1;
+                        return 0;
                     });
 
             it = events.listIterator();

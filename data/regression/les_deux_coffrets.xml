@@ -2905,15 +2905,15 @@
           <tied type="start" orientation="over"></tied>
         </notations>
       </note>
-      <direction placement="below">
-        <direction-type>
-          <wedge type="diminuendo" spread="26" default-x="0" default-y="-68"></wedge>
-        </direction-type>
-        <staff>1</staff>
-      </direction>
       <direction>
         <direction-type>
           <wedge type="stop" spread="23" default-x="-8"></wedge>
+        </direction-type>
+        <staff>1</staff>
+      </direction>
+      <direction placement="below">
+        <direction-type>
+          <wedge type="diminuendo" spread="26" default-x="0" default-y="-68"></wedge>
         </direction-type>
         <staff>1</staff>
       </direction>
@@ -3271,15 +3271,15 @@
         </direction-type>
         <staff>1</staff>
       </direction>
-      <direction placement="below">
-        <direction-type>
-          <wedge type="diminuendo" spread="12" default-x="0" default-y="-91"></wedge>
-        </direction-type>
-        <staff>1</staff>
-      </direction>
       <direction>
         <direction-type>
           <wedge type="stop" spread="12" default-x="5"></wedge>
+        </direction-type>
+        <staff>1</staff>
+      </direction>
+      <direction placement="below">
+        <direction-type>
+          <wedge type="diminuendo" spread="12" default-x="0" default-y="-91"></wedge>
         </direction-type>
         <staff>1</staff>
       </direction>
