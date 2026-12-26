@@ -326,6 +326,9 @@ public class PartwiseBuilder
     /** Factory for ProxyMusic entities. */
     private final ObjectFactory factory = new ObjectFactory();
 
+    /** MusicXML number of each complete wedge. */
+    private final Map<WedgeInter, Integer> wedgeNumbers = new HashMap<>();
+
     //~ Constructors -------------------------------------------------------------------------------
 
     /**
@@ -3457,12 +3460,33 @@ public class PartwiseBuilder
             pmWedge.setDefaultX(toTenths(refPoint.getX() - referenceNote.getCenterLeft().x));
 
             // Everything is OK
+            pmWedge.setNumber(wedgeNumber(wedge));
             directionType.setWedge(pmWedge);
             direction.getDirectionType().add(directionType);
             current.pmMeasure.getNoteOrBackupOrForward().add(direction);
         } catch (Exception ex) {
             logger.warn(ct.trans("error.visiting.in", wedge, current.page, ex), ex);
         }
+    }
+
+    //-------------//
+    // wedgeNumber //
+    //-------------//
+    /**
+     * Report the MusicXML number which pairs the start and the stop of a wedge.
+     * An incomplete wedge gets a reserved number, so that it can't be paired with another one.
+     */
+    private int wedgeNumber (WedgeInter wedge)
+    {
+        if (wedge.getChord(RIGHT) == null) {
+            return 15; // Start only
+        }
+
+        if (wedge.getChord(LEFT) == null) {
+            return 16; // Stop only
+        }
+
+        return wedgeNumbers.computeIfAbsent(wedge, w -> wedgeNumbers.size() % 14 + 1);
     }
 
     //-------------//
