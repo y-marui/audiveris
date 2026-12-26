@@ -453,16 +453,14 @@ public class WedgeInter
     public Collection<Link> searchUnlinks (SystemInfo system,
                                            Collection<Link> links)
     {
-        final List<Link> unlinks = new ArrayList<>(
-                searchObsoletelinks(links, ChordWedgeRelation.class));
-
         // A chord can be linked to both sides, hence check each side separately
-        for (Link link : links) {
-            final HorizontalSide side = ((ChordWedgeRelation) link.relation).getSide();
+        final List<Link> unlinks = new ArrayList<>();
+
+        for (HorizontalSide side : HorizontalSide.values()) {
             final AbstractChordInter chord = getChord(side);
 
-            if (chord != null && chord != link.partner
-                    && unlinks.stream().noneMatch(u -> u.partner == chord)) {
+            if (chord != null && links.stream().noneMatch(
+                    l -> l.partner == chord && ((ChordWedgeRelation) l.relation).getSide() == side)) {
                 unlinks.add(new Link(chord, getChordRelation(side), false));
             }
         }

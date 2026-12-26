@@ -2011,8 +2011,6 @@ public class InterController
             if (existingRel != null) {
                 toRemove.add(existingRel);
             }
-
-            ((ChordWedgeRelation) relation).setSide(side);
         }
 
         // Conflict on sources

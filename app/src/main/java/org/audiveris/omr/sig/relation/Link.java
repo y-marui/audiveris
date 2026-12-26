@@ -89,8 +89,6 @@ public class Link
     /**
      * Add the relation between the provided inter and the partner, unless an instance
      * of the same relation class already exists between them.
-     * <p>
-     * A chord can be linked to both sides of the same wedge.
      *
      * @param inter the provided inter
      * @return true if the relation was actually added
