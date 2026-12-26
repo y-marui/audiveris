@@ -23,6 +23,7 @@ package org.audiveris.omr.sig.relation;
 
 import org.audiveris.omr.sig.SIGraph;
 import org.audiveris.omr.sig.inter.Inter;
+import org.audiveris.omr.sig.inter.WedgeInter;
 
 import java.util.Collections;
 import java.util.Comparator;
@@ -88,6 +89,8 @@ public class Link
     /**
      * Add the relation between the provided inter and the partner, unless an instance
      * of the same relation class already exists between them.
+     * <p>
+     * A chord can be linked to both sides of the same wedge.
      *
      * @param inter the provided inter
      * @return true if the relation was actually added
@@ -99,7 +102,11 @@ public class Link
         final Inter target = outgoing ? partner : inter;
 
         if (!source.isRemoved() && !target.isRemoved()) {
-            if (null == sig.getRelation(source, target, relation.getClass())) {
+            final boolean linked = (relation instanceof ChordWedgeRelation cwRel)
+                    ? ((WedgeInter) target).getChord(cwRel.getSide()) == source
+                    : sig.getRelation(source, target, relation.getClass()) != null;
+
+            if (!linked) {
                 return sig.addEdge(source, target, relation);
             }
         }

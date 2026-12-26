@@ -120,7 +120,19 @@ public class ChordWedgeRelation
     @Override
     public boolean isSingleTarget ()
     {
-        return true;
+        // A chord can end a wedge and start the next one, or be linked to both sides of a wedge
+        return false;
+    }
+
+    //---------//
+    // setSide //
+    //---------//
+    /**
+     * @param side the side to set
+     */
+    public void setSide (HorizontalSide side)
+    {
+        this.side = side;
     }
 
     //----------//
