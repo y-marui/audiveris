@@ -90,6 +90,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -473,21 +474,25 @@ public class HeadInter
         return new Editor(this);
     }
 
-    //--------------//
-    // getFingering //
-    //--------------//
+    //---------------//
+    // getFingerings //
+    //---------------//
     /**
-     * Report the fingering, if any, related to this head.
+     * Report the fingerings related to this head.
      *
-     * @return the related fingering, or null
+     * @return the related fingerings, from left to right or, when stacked, from bottom to top
      */
-    public FingeringInter getFingering ()
+    public List<FingeringInter> getFingerings ()
     {
+        final List<FingeringInter> found = new ArrayList<>();
+
         for (Relation rel : sig.getRelations(this, HeadFingeringRelation.class)) {
-            return (FingeringInter) sig.getOppositeInter(this, rel);
+            found.add((FingeringInter) sig.getOppositeInter(this, rel));
         }
 
-        return null;
+        found.sort(Comparator.comparingInt(f -> f.getCenter().x - f.getCenter().y));
+
+        return found;
     }
 
     //-----------//
