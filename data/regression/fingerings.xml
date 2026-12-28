@@ -189,8 +189,8 @@
         <stem default-y="-44">down</stem>
         <notations>
           <technical>
-            <fingering placement="below" default-y="-55">4</fingering>
             <fingering placement="below" default-y="-74">3</fingering>
+            <fingering placement="below" default-y="-55">4</fingering>
           </technical>
         </notations>
       </note>
@@ -216,8 +216,8 @@
         <stem default-y="10">up</stem>
         <notations>
           <technical>
-            <fingering placement="below" default-y="-40">4</fingering>
             <fingering placement="below" default-y="-59">3</fingering>
+            <fingering placement="below" default-y="-40">4</fingering>
           </technical>
         </notations>
       </note>

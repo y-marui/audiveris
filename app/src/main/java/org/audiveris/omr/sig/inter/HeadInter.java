@@ -480,7 +480,7 @@ public class HeadInter
     /**
      * Report the fingerings related to this head.
      *
-     * @return the related fingerings, from left to right or, when stacked, away from this head
+     * @return the related fingerings, from left to right or, when stacked, from bottom to top
      */
     public List<FingeringInter> getFingerings ()
     {
@@ -490,9 +490,7 @@ public class HeadInter
             found.add((FingeringInter) sig.getOppositeInter(this, rel));
         }
 
-        final int y = getCenter().y;
-        found.sort(
-                Comparator.comparingInt(f -> f.getCenter().x + Math.abs(f.getCenter().y - y)));
+        found.sort(Comparator.comparingInt(f -> f.getCenter().x - f.getCenter().y));
 
         return found;
     }
