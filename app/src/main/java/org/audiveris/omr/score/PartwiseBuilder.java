@@ -340,6 +340,9 @@ public class PartwiseBuilder
     /** Map of numbers for the complete wedges. */
     private final Map<WedgeInter, Integer> wedgeNumbers = new HashMap<>();
 
+    /** Map of the last wedge which goes on in the next system, by LogicalPart and staff index. */
+    private final Map<LogicalPart, Map<Integer, BrokenWedge>> brokenWedges = new HashMap<>();
+
     /** Factory for ProxyMusic entities. */
     private final ObjectFactory factory = new ObjectFactory();
 
@@ -1007,22 +1010,110 @@ public class PartwiseBuilder
     //----------------//
     /**
      * Report the number which pairs the start and the stop of a wedge.
-     * An incomplete wedge gets a reserved number, so that it can't be paired with another one.
+     * An incomplete wedge gets a reserved number, so that it can't be paired with another one,
+     * except the two halves of a wedge broken by a system break, which share their own number.
      *
-     * @param wedge the wedge to number
+     * @param wedge   the wedge to number
+     * @param staff   the staff where this wedge is written
+     * @param pmWedge the start or the stop being written for this wedge
      * @return the wedge number, in the range 1 to 16
      */
-    private int getWedgeNumber (WedgeInter wedge)
+    private int getWedgeNumber (WedgeInter wedge,
+                                Staff staff,
+                                Wedge pmWedge)
     {
+        final Map<Integer, BrokenWedge> partWedges = brokenWedges.computeIfAbsent(
+                current.logicalPart,
+                p -> new HashMap<>());
+        final int index = staff.getIndexInPart();
+
         if (wedge.getChord(RIGHT) == null) {
+            if (isBroken(wedge, RIGHT)) {
+                partWedges.put(index, new BrokenWedge(wedge, pmWedge));
+            }
+
             return 15; // Start only
         }
 
         if (wedge.getChord(LEFT) == null) {
-            return 16; // Stop only
+            final BrokenWedge first = partWedges.get(index);
+
+            if ((first == null) || !isContinuation(wedge, first.wedge)) {
+                return 16; // Stop only
+            }
+
+            partWedges.remove(index);
+            final int number = nextWedgeNumber(wedge);
+            first.pmWedge.setNumber(number);
+
+            return number;
         }
 
-        return wedgeNumbers.computeIfAbsent(wedge, w -> wedgeNumbers.size() % 14 + 1);
+        return nextWedgeNumber(wedge);
+    }
+
+    //----------//
+    // isBroken //
+    //----------//
+    /**
+     * Report whether a wedge is broken by the system break on the provided side.
+     * That is, the wedge is still open there, with no chord between it and the system limit.
+     *
+     * @param wedge the wedge to check
+     * @param side  RIGHT for the end of the system, LEFT for the beginning of the system
+     * @return true if so
+     */
+    private boolean isBroken (WedgeInter wedge,
+                              HorizontalSide side)
+    {
+        final SystemInfo system = wedge.getSig().getSystem();
+        final Scale scale = system.getSheet().getScale();
+
+        if (wedge.getSpread(side) < scale.toPixels(constants.minBrokenWedgeSpread)) {
+            return false;
+        }
+
+        final Rectangle box = wedge.getBounds();
+
+        if (side == RIGHT) {
+            final int gap = system.getLastStack().getRight() - (box.x + box.width);
+
+            return gap <= scale.toPixels(constants.maxBrokenWedgeGap);
+        }
+
+        final Part part = wedge.getChord(RIGHT).getPart();
+
+        return part.getFirstMeasure().getStandardChords().stream().noneMatch(
+                ch -> ch.getCenter().x < box.x);
+    }
+
+    //----------------//
+    // isContinuation //
+    //----------------//
+    /**
+     * Report whether a wedge without a start continues a wedge without a stop, located in the
+     * previous system, perhaps at the end of the previous page.
+     *
+     * @param wedge the wedge without a start
+     * @param first the last wedge which goes on after its system, in the same staff of the part
+     * @return true if so
+     */
+    private boolean isContinuation (WedgeInter wedge,
+                                    WedgeInter first)
+    {
+        if ((first.getShape() != wedge.getShape()) || !isBroken(wedge, LEFT)) {
+            return false;
+        }
+
+        final SystemInfo firstSystem = first.getSig().getSystem();
+        final SystemInfo previous = wedge.getSig().getSystem().getPrecedingInPage();
+
+        if (previous != null) {
+            return previous == firstSystem;
+        }
+
+        return (firstSystem.getFollowingInPage() == null) && firstSystem.getPage().getRef().equals(
+                score.getPrecedingPageRef(current.page.getRef()));
     }
 
     //---------//
@@ -1225,6 +1316,20 @@ public class PartwiseBuilder
     }
 
     //- All processing Methods ---------------------------------------------------------------------
+    //-----------------//
+    // nextWedgeNumber //
+    //-----------------//
+    /**
+     * Report the number of the provided wedge, which is allocated on the first call.
+     *
+     * @param wedge the wedge to number
+     * @return the wedge number, in the range 1 to 14
+     */
+    private int nextWedgeNumber (WedgeInter wedge)
+    {
+        return wedgeNumbers.computeIfAbsent(wedge, w -> wedgeNumbers.size() % 14 + 1);
+    }
+
     //-------------------//
     // processArpeggiato //
     //-------------------//
@@ -3666,7 +3771,7 @@ public class PartwiseBuilder
             pmWedge.setDefaultX(toTenths(refPoint.getX() - referenceNote.getCenterLeft().x));
 
             // Number
-            pmWedge.setNumber(getWedgeNumber(wedge));
+            pmWedge.setNumber(getWedgeNumber(wedge, staff, pmWedge));
 
             // Everything is OK
             directionType.setWedge(pmWedge);
@@ -4108,6 +4213,23 @@ public class PartwiseBuilder
                 "count",
                 1,
                 "Default value for multirest measure count");
+
+        private final Scale.Fraction maxBrokenWedgeGap = new Scale.Fraction(
+                2.0,
+                "Maximum gap between a wedge broken by a system break and the system end");
+
+        private final Scale.Fraction minBrokenWedgeSpread = new Scale.Fraction(
+                0.3,
+                "Minimum spread of a broken wedge at the system break");
+    }
+
+    //-------------//
+    // BrokenWedge //
+    //-------------//
+    /** First half of a wedge broken by a system break, with its exported start. */
+    private static record BrokenWedge (WedgeInter wedge,
+                                       Wedge pmWedge)
+    {
     }
 
     //---------//
