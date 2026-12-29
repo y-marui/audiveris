@@ -97,6 +97,7 @@ import org.audiveris.omr.sig.inter.VerticalSerifInter;
 import org.audiveris.omr.sig.inter.WedgeInter;
 import org.audiveris.omr.sig.inter.WordInter;
 import org.audiveris.omr.sig.relation.AlterHeadRelation;
+import org.audiveris.omr.sig.relation.AlterOrnamentRelation;
 import org.audiveris.omr.sig.relation.AugmentationRelation;
 import org.audiveris.omr.sig.relation.BarConnectionRelation;
 import org.audiveris.omr.sig.relation.BarGroupRelation;
@@ -408,6 +409,7 @@ public class SigValue
          */
         @XmlElementRefs({ //
                 @XmlElementRef(type = AlterHeadRelation.class),
+                @XmlElementRef(type = AlterOrnamentRelation.class),
                 @XmlElementRef(type = AugmentationRelation.class),
                 @XmlElementRef(type = BarConnectionRelation.class),
                 @XmlElementRef(type = BarGroupRelation.class),
