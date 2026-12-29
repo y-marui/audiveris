@@ -298,6 +298,22 @@ public class PartwiseBuilder
     private static final BigDecimal pageVerticalMargin = new BigDecimal(
             constants.pageVerticalMargin.getValue());
 
+    /** Playback tempo (quarters per minute) of the usual tempo words, as in MuseScore palette. */
+    private static final Map<String, Integer> TEMPO_WORDS = Map.ofEntries(
+            Map.entry("grave", 35),
+            Map.entry("largo", 50),
+            Map.entry("lento", 52),
+            Map.entry("larghetto", 63),
+            Map.entry("adagio", 71),
+            Map.entry("andante", 92),
+            Map.entry("andantino", 94),
+            Map.entry("moderato", 114),
+            Map.entry("allegretto", 116),
+            Map.entry("allegro", 144),
+            Map.entry("vivace", 172),
+            Map.entry("presto", 187),
+            Map.entry("prestissimo", 200));
+
     /** Maximum level number. */
     private static final int MAX_LEVEL_NUMBER = 16;
 
@@ -909,6 +925,21 @@ public class PartwiseBuilder
         return technical;
     }
 
+    //----------//
+    // getTempo //
+    //----------//
+    /**
+     * Report the usual tempo for a sentence that starts with a tempo word,
+     * such as "Allegro con brio".
+     *
+     * @param sentence the provided sentence
+     * @return the number of quarters per minute, or null if there is no leading tempo word
+     */
+    private Integer getTempo (SentenceInter sentence)
+    {
+        return TEMPO_WORDS.get(sentence.getValue().toLowerCase(Locale.ROOT).split("\\P{L}", 2)[0]);
+    }
+
     //---------------//
     // getSlurNumber //
     //---------------//
@@ -1108,6 +1139,43 @@ public class PartwiseBuilder
                 }
             }
         }
+    }
+
+    //------------//
+    // givesTempo //
+    //------------//
+    /**
+     * Check whether the provided sentence gives the tempo at its time in the system.
+     * <p>
+     * It is the first sentence that starts with a tempo word, unless there is a metronome mark.
+     *
+     * @param sentence the provided sentence, linked to the current note
+     * @return true if so
+     */
+    private boolean givesTempo (SentenceInter sentence)
+    {
+        final AbstractChordInter chord = current.note.getChord();
+        final Rational time = chord.getTimeOffset();
+        final SIGraph sig = sentence.getSig();
+        SentenceInter first = null;
+
+        for (AbstractChordInter ch : chord.getMeasure().getStack().getStandardChords()) {
+            if ((ch == chord) || ((time != null) && time.equals(ch.getTimeOffset()))) {
+                for (Relation rel : sig.getRelations(ch, ChordSentenceRelation.class)) {
+                    final SentenceInter other = (SentenceInter) sig.getOppositeInter(ch, rel);
+
+                    if (other instanceof MetronomeInter) {
+                        return false;
+                    }
+
+                    if ((first == null) && (getTempo(other) != null)) {
+                        first = other;
+                    }
+                }
+            }
+        }
+
+        return first == sentence;
     }
 
     //---------------//
@@ -1719,6 +1787,15 @@ public class PartwiseBuilder
 
             // Everything is now OK
             current.pmMeasure.getNoteOrBackupOrForward().add(direction);
+
+            // Sound tempo based on tempo word, if any
+            // NOTA: It is kept apart from the words, and in first part only, because MuseScore
+            // turns words with a tempo into a system text, repeated above other staves
+            if (isFirst.part && givesTempo(sentence)) {
+                final Sound sound = factory.createSound();
+                sound.setTempo(new BigDecimal(getTempo(sentence)));
+                current.pmMeasure.getNoteOrBackupOrForward().add(sound);
+            }
         } catch (Exception ex) {
             logger.warn(ct.trans("error.visiting.in", sentence, current.page, ex), ex);
         }
