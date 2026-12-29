@@ -302,7 +302,7 @@ public class PartwiseBuilder
 
     /** A text that ends with dashes, like "cresc. - - -", or that is made only of dashes. */
     private static final Pattern TRAILING_DASHES = Pattern.compile(
-            "(|.*?[.\\s])[-_\u2013\u2014\\s]*[-_\u2013\u2014]\\s*");
+            "(|.*?[\\p{L}\\p{N}].*?[.\\s])[-_\u2013\u2014\\s]*[-_\u2013\u2014]\\s*");
 
     //~ Instance fields ----------------------------------------------------------------------------
 
@@ -321,7 +321,7 @@ public class PartwiseBuilder
     /** Current flags. */
     private final IsFirst isFirst = new IsFirst();
 
-    /** Latest dashed line of each staff, by logical part ID and staff index. */
+    /** Latest dashed line by logical part ID, staff and side of the staff. */
     private final Map<String, DashedLine> dashedLines = new HashMap<>();
 
     /** Map of OctaveShift numbers, reset for every (physical) Part. */
@@ -550,15 +550,15 @@ public class PartwiseBuilder
     // continueDashedLine //
     //--------------------//
     /**
-     * Try to use a dash-only sentence as the continuation of the latest dashed line on the staff,
-     * found in the same system or in the preceding one.
+     * Try to use a dash-only sentence as the continuation of the latest dashed line on the same
+     * side of the staff, found in the same system or in the preceding one.
      *
      * @param sentence the dash-only sentence, linked to the current note
      * @return true if the dashed line was extended to the end of the sentence
      */
     private boolean continueDashedLine (SentenceInter sentence)
     {
-        final DashedLine line = dashedLines.get(dashedLineKey(current.note.getStaff()));
+        final DashedLine line = dashedLines.get(dashedLineKey(sentence));
 
         if ((line == null) || !line.isContinuedIn(current.system)) {
             return false;
@@ -572,9 +572,27 @@ public class PartwiseBuilder
     //---------------//
     // dashedLineKey //
     //---------------//
-    private String dashedLineKey (Staff staff)
+    /**
+     * Report the key of a dashed line, which depends on the part, the staff and the side of the
+     * staff.
+     *
+     * @param sentence a sentence linked to the current note
+     * @return the key for the sentence
+     */
+    private String dashedLineKey (SentenceInter sentence)
     {
-        return current.logicalPart.getPid() + "/" + staff.getIndexInPart();
+        return current.logicalPart.getPid() + "/" + dashedLineNumber(sentence);
+    }
+
+    //------------------//
+    // dashedLineNumber //
+    //------------------//
+    private int dashedLineNumber (SentenceInter sentence)
+    {
+        final Staff staff = current.note.getStaff();
+        final boolean isAbove = staff.pitchPositionOf(sentence.getCenter()) < 0;
+
+        return 1 + (2 * staff.getIndexInPart()) + (isAbove ? 1 : 0);
     }
 
     //-----------------//
@@ -1726,7 +1744,7 @@ public class PartwiseBuilder
                 if (dashedLine != null) {
                     dashedLine.placement = direction.getPlacement();
 
-                    final DashedLine old = dashedLines.put(dashedLineKey(staff), dashedLine);
+                    final DashedLine old = dashedLines.put(dashedLineKey(sentence), dashedLine);
                     if (old != null) {
                         old.writeStop(); // If not yet written
                     }
@@ -3926,7 +3944,7 @@ public class PartwiseBuilder
     {
         final Staff staff = current.note.getStaff();
 
-        final int number = 1 + staff.getIndexInPart();
+        final int number;
 
         AboveBelow placement;
 
@@ -3943,6 +3961,7 @@ public class PartwiseBuilder
 
         DashedLine (SentenceInter sentence)
         {
+            number = dashedLineNumber(sentence);
             extendTo(sentence);
         }
 

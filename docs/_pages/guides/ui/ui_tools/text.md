@@ -234,7 +234,7 @@ A text such as _cresc._ can be followed by dashes that show how far it applies: 
 To export them as MusicXML dashes:
 1. Add a dash at the end of the text, as in `cresc. -`
 2. Insert another text, made only of a dash (`-`), below or above the last note covered by the dashes.
-   It can stand in the same system or in the next one.
+   It must be on the same side of the staff as the text, in the same system or in the next one.
 
 ### Rehearsal mark
 
