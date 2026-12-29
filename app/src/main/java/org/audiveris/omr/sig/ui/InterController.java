@@ -82,6 +82,8 @@ import org.audiveris.omr.sig.inter.StemInter;
 import org.audiveris.omr.sig.inter.TimeCustomInter;
 import org.audiveris.omr.sig.inter.WedgeInter;
 import org.audiveris.omr.sig.inter.WordInter;
+import org.audiveris.omr.sig.relation.AlterHeadRelation;
+import org.audiveris.omr.sig.relation.AlterOrnamentRelation;
 import org.audiveris.omr.sig.relation.AugmentationRelation;
 import org.audiveris.omr.sig.relation.BarConnectionRelation;
 import org.audiveris.omr.sig.relation.BeamStemRelation;
@@ -2006,6 +2008,13 @@ public class InterController
             if (existingRel != null) {
                 toRemove.add(existingRel);
             }
+        }
+
+        if (relation instanceof AlterHeadRelation) {
+            // An accidental applies either to a head or to an ornament
+            toRemove.addAll(sig.getRelations(source, AlterOrnamentRelation.class));
+        } else if (relation instanceof AlterOrnamentRelation) {
+            toRemove.addAll(sig.getRelations(source, AlterHeadRelation.class));
         }
 
         // Conflict on sources
