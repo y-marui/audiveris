@@ -322,8 +322,8 @@ public class PartwiseBuilder
     /** Map of Slur numbers, reset for every LogicalPart. */
     private final Map<SlurInter, Integer> slurNumbers = new HashMap<>();
 
-    /** Map of trill wavy line numbers, by last trilled chord, reset for every LogicalPart. */
-    private final Map<AbstractChordInter, Integer> wavyLineNumbers = new HashMap<>();
+    /** Map of trill wavy lines still open, by line number, reset for every LogicalPart. */
+    private final Map<Integer, OpenWavyLine> openWavyLines = new TreeMap<>();
 
     /** Map of Tuplet numbers, reset for every Measure. */
     private final Map<TupletInter, Integer> tupletNumbers = new HashMap<>();
@@ -1981,7 +1981,7 @@ public class PartwiseBuilder
 
         // Reset numbers
         slurNumbers.clear();
-        wavyLineNumbers.clear();
+        openWavyLines.clear();
 
         // Process all systems in page
         for (SystemInfo system : current.page.getSystems()) {
@@ -2401,12 +2401,13 @@ public class PartwiseBuilder
                         }
                     }
 
-                    // End of a trill wavy line?
-                    final Integer wavyLineNumber = wavyLineNumbers.remove(chord);
-
-                    if (wavyLineNumber != null) {
-                        addWavyLine(StartStopContinue.STOP, wavyLineNumber, null);
-                    }
+                    // End of some trill wavy lines?
+                    openWavyLines.forEach( (number, line) -> {
+                        if (line.last == chord) {
+                            addWavyLine(StartStopContinue.STOP, number, null);
+                        }
+                    });
+                    openWavyLines.values().removeIf(line -> line.last == chord);
                 }
             } else {
                 // Chord indication for every other note
@@ -2789,14 +2790,16 @@ public class PartwiseBuilder
 
             if ((ornament.getShape() == Shape.TR) && ornament.hasWavyLine()) {
                 final AbstractChordInter end = ornament.getWavyLineEnd();
-                final AbstractChordInter last = (end != null) ? end
-                        : getLastTiedChord(current.note.getChord());
+                final AbstractChordInter tied = getLastTiedChord(current.note.getChord());
+                final AbstractChordInter last = (end != null) ? end : tied;
 
                 // A sign repeated on a tied note just continues the current line
-                if (!wavyLineNumbers.containsKey(last)) {
+                final OpenWavyLine line = new OpenWavyLine(tied, last);
+
+                if (!openWavyLines.containsValue(line)) {
                     int number = 1;
 
-                    while (wavyLineNumbers.containsValue(number)) {
+                    while (openWavyLines.containsKey(number)) {
                         number++;
                     }
 
@@ -2804,7 +2807,7 @@ public class PartwiseBuilder
                             StartStopContinue.START,
                             number,
                             ((EmptyTrillSound) element.getValue()).getPlacement());
-                    wavyLineNumbers.put(last, number);
+                    openWavyLines.put(number, line);
                 }
             }
         } catch (IllegalAccessException | IllegalArgumentException | NoSuchMethodException
@@ -4219,5 +4222,19 @@ public class PartwiseBuilder
                 current.pmMeasure.getNoteOrBackupOrForward().remove(pmPrint);
             }
         }
+    }
+
+    //--------------//
+    // OpenWavyLine //
+    //--------------//
+    /**
+     * A trill wavy line started but not yet stopped.
+     *
+     * @param tied the last chord tied to the chord of the trill sign
+     * @param last the last chord under the line
+     */
+    private static record OpenWavyLine (AbstractChordInter tied,
+                                        AbstractChordInter last)
+    {
     }
 }
