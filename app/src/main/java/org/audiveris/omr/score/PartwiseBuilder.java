@@ -138,6 +138,7 @@ import org.audiveris.proxymusic.DirectionType;
 import org.audiveris.proxymusic.Dynamics;
 import org.audiveris.proxymusic.Empty;
 import org.audiveris.proxymusic.EmptyPlacement;
+import org.audiveris.proxymusic.EmptyTrillSound;
 import org.audiveris.proxymusic.EnclosureShape;
 import org.audiveris.proxymusic.Encoding;
 import org.audiveris.proxymusic.Ending;
@@ -221,6 +222,7 @@ import org.audiveris.proxymusic.TypedText;
 import org.audiveris.proxymusic.Unpitched;
 import org.audiveris.proxymusic.UpDownStopContinue;
 import org.audiveris.proxymusic.UprightInverted;
+import org.audiveris.proxymusic.WavyLine;
 import org.audiveris.proxymusic.Wedge;
 import org.audiveris.proxymusic.WedgeType;
 import org.audiveris.proxymusic.Work;
@@ -320,6 +322,9 @@ public class PartwiseBuilder
     /** Map of Slur numbers, reset for every LogicalPart. */
     private final Map<SlurInter, Integer> slurNumbers = new HashMap<>();
 
+    /** Map of trill wavy line numbers, by last trilled chord, reset for every LogicalPart. */
+    private final Map<AbstractChordInter, Integer> wavyLineNumbers = new HashMap<>();
+
     /** Map of Tuplet numbers, reset for every Measure. */
     private final Map<TupletInter, Integer> tupletNumbers = new HashMap<>();
 
@@ -391,6 +396,28 @@ public class PartwiseBuilder
         }
 
         getNotations().getTiedOrSlurOrTuplet().add(pmSlur);
+    }
+
+    //-------------//
+    // addWavyLine //
+    //-------------//
+    /**
+     * Add one end of a trill wavy line to the ornaments of the current note.
+     *
+     * @param type      START or STOP
+     * @param number    number of the wavy line
+     * @param placement placement of the line, or null
+     */
+    private void addWavyLine (StartStopContinue type,
+                              int number,
+                              AboveBelow placement)
+    {
+        final WavyLine wavyLine = factory.createWavyLine();
+        wavyLine.setType(type);
+        wavyLine.setNumber(number);
+        wavyLine.setPlacement(placement);
+        getOrnaments().getTrillMarkOrTurnOrDelayedTurn().add(
+                factory.createOrnamentsWavyLine(wavyLine));
     }
 
     //-----------//
@@ -740,6 +767,36 @@ public class PartwiseBuilder
         }
 
         return null; // No key found
+    }
+
+    //------------------//
+    // getLastTiedChord //
+    //------------------//
+    /**
+     * Report the last chord reached from the provided chord by following the ties,
+     * perhaps across systems.
+     *
+     * @param chord the starting chord
+     * @return the last tied chord, which is the starting chord if there is no tie
+     */
+    private AbstractChordInter getLastTiedChord (AbstractChordInter chord)
+    {
+        for (Inter head : chord.getNotes()) {
+            for (Relation rel : head.getSig().getRelations(head, SlurHeadRelation.class)) {
+                final SlurInter slur = (SlurInter) head.getSig().getOppositeInter(head, rel);
+
+                if (slur.isTie() && (slur.getHead(LEFT) == head)) {
+                    final SlurInter extension = slur.getExtension(RIGHT);
+                    final HeadInter next = ((extension != null) ? extension : slur).getHead(RIGHT);
+
+                    if (next != null) {
+                        return getLastTiedChord(next.getChord());
+                    }
+                }
+            }
+        }
+
+        return chord;
     }
 
     //--------------//
@@ -1924,6 +1981,7 @@ public class PartwiseBuilder
 
         // Reset numbers
         slurNumbers.clear();
+        wavyLineNumbers.clear();
 
         // Process all systems in page
         for (SystemInfo system : current.page.getSystems()) {
@@ -2342,6 +2400,13 @@ public class PartwiseBuilder
                             processChordName((ChordNameInter) other);
                         }
                     }
+
+                    // End of a trill wavy line?
+                    final Integer wavyLineNumber = wavyLineNumbers.remove(chord);
+
+                    if (wavyLineNumber != null) {
+                        addWavyLine(StartStopContinue.STOP, wavyLineNumber, null);
+                    }
                 }
             } else {
                 // Chord indication for every other note
@@ -2721,6 +2786,27 @@ public class PartwiseBuilder
 
             // Include in ornaments collection
             getOrnaments().getTrillMarkOrTurnOrDelayedTurn().add(element);
+
+            if ((ornament.getShape() == Shape.TR) && ornament.hasWavyLine()) {
+                final AbstractChordInter end = ornament.getWavyLineEnd();
+                final AbstractChordInter last = (end != null) ? end
+                        : getLastTiedChord(current.note.getChord());
+
+                // A sign repeated on a tied note just continues the current line
+                if (!wavyLineNumbers.containsKey(last)) {
+                    int number = 1;
+
+                    while (wavyLineNumbers.containsValue(number)) {
+                        number++;
+                    }
+
+                    addWavyLine(
+                            StartStopContinue.START,
+                            number,
+                            ((EmptyTrillSound) element.getValue()).getPlacement());
+                    wavyLineNumbers.put(last, number);
+                }
+            }
         } catch (IllegalAccessException | IllegalArgumentException | NoSuchMethodException
                 | SecurityException | InvocationTargetException ex) {
             logger.warn(ct.trans("error.visiting", ornament, ex), ex);

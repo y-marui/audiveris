@@ -31,6 +31,7 @@ import org.audiveris.omr.sheet.rhythm.Voice;
 import org.audiveris.omr.sig.relation.ChordOrnamentRelation;
 import org.audiveris.omr.sig.relation.Link;
 import org.audiveris.omr.sig.relation.Relation;
+import org.audiveris.omr.util.Jaxb;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,8 +41,12 @@ import java.awt.Rectangle;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
+import javax.xml.bind.annotation.XmlAttribute;
+import javax.xml.bind.annotation.XmlIDREF;
 import javax.xml.bind.annotation.XmlRootElement;
+import javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 
 /**
  * Class <code>OrnamentInter</code> represents an ornament interpretation.
@@ -56,6 +61,21 @@ public class OrnamentInter
     //~ Static fields/initializers -----------------------------------------------------------------
 
     private static final Logger logger = LoggerFactory.getLogger(OrnamentInter.class);
+
+    //~ Instance fields ----------------------------------------------------------------------------
+
+    // Persistent data
+    //----------------
+
+    /** Whether a wavy line extends the trill sign, as in tr~~~. */
+    @XmlAttribute(name = "wavy-line")
+    @XmlJavaTypeAdapter(type = boolean.class, value = Jaxb.BooleanPositiveAdapter.class)
+    private boolean wavyLine;
+
+    /** Last chord under the wavy line, if any (within the same sheet). */
+    @XmlIDREF
+    @XmlAttribute(name = "wavy-line-end")
+    private AbstractChordInter wavyLineEnd;
 
     /**
      * No-argument constructor meant for JAXB.
@@ -140,6 +160,64 @@ public class OrnamentInter
         }
 
         return null;
+    }
+
+    //----------------//
+    // getWavyLineEnd //
+    //----------------//
+    /**
+     * Report the last chord under the wavy line, if it was specified.
+     *
+     * @return the last chord, or null if the line just covers the trilled note and its tied notes
+     */
+    public AbstractChordInter getWavyLineEnd ()
+    {
+        return isWavyLineEnd(wavyLineEnd) ? wavyLineEnd : null;
+    }
+
+    //-------------//
+    // hasWavyLine //
+    //-------------//
+    /**
+     * Report whether a wavy line extends this trill sign.
+     * <p>
+     * The line goes on until the end of the trilled note, including the notes tied to it,
+     * unless another last chord was specified.
+     *
+     * @return true for a trill sign with a wavy line
+     * @see #getWavyLineEnd()
+     */
+    public boolean hasWavyLine ()
+    {
+        return wavyLine;
+    }
+
+    //---------------//
+    // isWavyLineEnd //
+    //---------------//
+    /**
+     * Report whether a wavy line starting at this trill sign can end at the provided chord,
+     * located after the trilled chord in the same part, perhaps in another system of the page.
+     *
+     * @param end the chord to check, perhaps null
+     * @return true if so
+     */
+    public boolean isWavyLineEnd (AbstractChordInter end)
+    {
+        final Set<Relation> rels = sig.getRelations(this, ChordOrnamentRelation.class);
+
+        if ((end == null) || end.isRemoved() || rels.isEmpty()) {
+            return false;
+        }
+
+        final Inter start = sig.getOppositeInter(this, rels.iterator().next());
+        final SystemInfo endSystem = end.getSig().getSystem();
+        final SystemInfo startSystem = start.getSig().getSystem();
+
+        return (endSystem.getPage() == startSystem.getPage()) //
+                && (end.getPart().getId() == ((AbstractChordInter) start).getPart().getId()) //
+                && ((endSystem == startSystem) ? (end.getCenter().x > start.getCenter().x)
+                        : (endSystem.getId() > startSystem.getId()));
     }
 
     //------------//
@@ -237,6 +315,22 @@ public class OrnamentInter
                                            Collection<Link> links)
     {
         return searchObsoletelinks(links, ChordOrnamentRelation.class);
+    }
+
+    //-------------//
+    // setWavyLine //
+    //-------------//
+    /**
+     * Record whether a wavy line extends this trill sign.
+     *
+     * @param wavyLine true for a trill sign with a wavy line
+     * @param end      the last chord under the line, or null for the last tied chord
+     */
+    public void setWavyLine (boolean wavyLine,
+                             AbstractChordInter end)
+    {
+        this.wavyLine = wavyLine;
+        this.wavyLineEnd = end;
     }
 
     //~ Static Methods -----------------------------------------------------------------------------
