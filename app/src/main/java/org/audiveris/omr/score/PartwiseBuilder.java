@@ -3976,9 +3976,14 @@ public class PartwiseBuilder
 
         boolean isContinuedIn (SystemInfo other)
         {
-            // NOTA: from the last system of a page to the first system of the next page
-            return (other == system) || (other.getPrecedingInPage() == system) || ((other
-                    .getPrecedingInPage() == null) && (system.getFollowingInPage() == null));
+            if ((other == system) || (other.getPrecedingInPage() == system)) {
+                return true;
+            }
+
+            // From the last system of a page to the first system of the next page
+            return (other.getPrecedingInPage() == null) && (system.getFollowingInPage() == null)
+                    && (score.getPageIndex(other.getPage()) == (1 + score.getPageIndex(
+                            system.getPage())));
         }
 
         Direction writeDashes (StartStopContinue type)
