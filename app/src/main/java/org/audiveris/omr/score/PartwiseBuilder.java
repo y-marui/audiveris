@@ -128,6 +128,7 @@ import org.audiveris.proxymusic.Clef;
 import org.audiveris.proxymusic.ClefSign;
 import org.audiveris.proxymusic.Coda;
 import org.audiveris.proxymusic.Credit;
+import org.audiveris.proxymusic.Dashes;
 import org.audiveris.proxymusic.Defaults;
 import org.audiveris.proxymusic.Degree;
 import org.audiveris.proxymusic.DegreeAlter;
@@ -257,6 +258,8 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Class <code>PartwiseBuilder</code> builds a ProxyMusic MusicXML {@link ScorePartwise}
@@ -297,6 +300,10 @@ public class PartwiseBuilder
     /** Maximum level number. */
     private static final int MAX_LEVEL_NUMBER = 16;
 
+    /** A text that ends with dashes, like "cresc. - - -", or that is made only of dashes. */
+    private static final Pattern TRAILING_DASHES = Pattern.compile(
+            "(|.*?[.\\s])[-_\u2013\u2014\\s]*[-_\u2013\u2014]\\s*");
+
     //~ Instance fields ----------------------------------------------------------------------------
 
     /** The ScorePartwise instance to be populated. */
@@ -313,6 +320,9 @@ public class PartwiseBuilder
 
     /** Current flags. */
     private final IsFirst isFirst = new IsFirst();
+
+    /** Latest dashed line of each staff, by logical part ID and staff index. */
+    private final Map<String, DashedLine> dashedLines = new HashMap<>();
 
     /** Map of OctaveShift numbers, reset for every (physical) Part. */
     private final Map<OctaveShiftInter, Integer> octaveShiftNumbers = new HashMap<>();
@@ -534,6 +544,37 @@ public class PartwiseBuilder
         } catch (Exception ex) {
             logger.warn(ct.trans("error.checking.octave.shift.side.on", side, chord, ex), ex);
         }
+    }
+
+    //--------------------//
+    // continueDashedLine //
+    //--------------------//
+    /**
+     * Try to use a dash-only sentence as the continuation of the latest dashed line on the staff,
+     * found in the same system or in the preceding one.
+     *
+     * @param sentence the dash-only sentence, linked to the current note
+     * @return true if the dashed line was extended to the end of the sentence
+     */
+    private boolean continueDashedLine (SentenceInter sentence)
+    {
+        final DashedLine line = dashedLines.get(dashedLineKey(current.note.getStaff()));
+
+        if ((line == null) || !line.isContinuedIn(current.system)) {
+            return false;
+        }
+
+        line.extendTo(sentence);
+
+        return true;
+    }
+
+    //---------------//
+    // dashedLineKey //
+    //---------------//
+    private String dashedLineKey (Staff staff)
+    {
+        return current.logicalPart.getPid() + "/" + staff.getIndexInPart();
     }
 
     //-----------------//
@@ -1449,6 +1490,12 @@ public class PartwiseBuilder
         }
 
         checkOctaveShift(chord, RIGHT); // Check for octave shift stop
+
+        for (DashedLine line : dashedLines.values()) {
+            if (line.endChord == chord) {
+                line.writeStop(); // Stop of dashes that follow a text
+            }
+        }
     }
 
     //------------------//
@@ -1584,7 +1631,21 @@ public class PartwiseBuilder
         try {
             logger.debug("Visiting {}", sentence);
 
-            final String content = sentence.getValue();
+            String content = sentence.getValue();
+            DashedLine dashedLine = null;
+
+            final Matcher dashes = TRAILING_DASHES.matcher(content);
+            if (!(sentence instanceof MetronomeInter) && dashes.matches()) {
+                final String text = dashes.group(1).trim();
+
+                if (!text.isEmpty()) {
+                    content = text;
+                    dashedLine = new DashedLine(sentence);
+                } else if (continueDashedLine(sentence)) {
+                    return;
+                }
+            }
+
             final Direction direction = factory.createDirection();
             final Point2D location = sentence.getLocation();
 
@@ -1661,10 +1722,24 @@ public class PartwiseBuilder
                 setFontInfo(pmWords, sentence);
 
                 directionType.getWordsOrSymbol().add(pmWords);
+
+                if (dashedLine != null) {
+                    dashedLine.placement = direction.getPlacement();
+
+                    final DashedLine old = dashedLines.put(dashedLineKey(staff), dashedLine);
+                    if (old != null) {
+                        old.writeStop(); // If not yet written
+                    }
+                }
             }
 
             // Everything is now OK
             current.pmMeasure.getNoteOrBackupOrForward().add(direction);
+
+            if (dashedLine != null) {
+                // NOTA: Dashes are put in a separate direction, to keep the font of the text
+                dashedLine.writeDashes(StartStopContinue.START);
+            }
         } catch (Exception ex) {
             logger.warn(ct.trans("error.visiting.in", sentence, current.page, ex), ex);
         }
@@ -2214,6 +2289,13 @@ public class PartwiseBuilder
 
             // Wedges that occur after time slots, if any
             wedgeIters.push(null);
+
+            // Dashes stops not yet written, if any
+            for (DashedLine line : dashedLines.values()) {
+                if (line.endChord.getMeasure() == measure) {
+                    line.writeStop();
+                }
+            }
 
             // Right Barline
             if (!measure.isDummy()) {
@@ -3830,6 +3912,98 @@ public class PartwiseBuilder
                     TimedWedge event = it.next();
                     processWedge(event.wedge, event.side, event.referenceNote);
                 }
+            }
+        }
+    }
+
+    //------------//
+    // DashedLine //
+    //------------//
+    /**
+     * Handles the dashes printed after a text to show how far it applies, like "cresc. - - -".
+     */
+    private class DashedLine
+    {
+        final Staff staff = current.note.getStaff();
+
+        final int number = 1 + staff.getIndexInPart();
+
+        AboveBelow placement;
+
+        /** Last system reached by the line. */
+        SystemInfo system;
+
+        /** Last chord covered by the line. */
+        AbstractChordInter endChord;
+
+        /** The stop direction, once written, and its measure. */
+        Direction stop;
+
+        ScorePartwise.Part.Measure stopMeasure;
+
+        DashedLine (SentenceInter sentence)
+        {
+            extendTo(sentence);
+        }
+
+        /**
+         * Extend the line to the last chord of the current staff, that starts before the end
+         * of the sentence.
+         */
+        final void extendTo (SentenceInter sentence)
+        {
+            if (stop != null) {
+                stopMeasure.getNoteOrBackupOrForward().remove(stop);
+                stop = null;
+            }
+
+            final Staff currentStaff = current.note.getStaff();
+            final int xMax = sentence.getBounds().x + sentence.getBounds().width;
+            system = current.system;
+            endChord = current.note.getChord();
+
+            for (Measure measure : current.measure.getPart().getMeasures()) {
+                for (AbstractChordInter chord : measure.getStandardChords()) {
+                    final int x = chord.getCenterLeft().x;
+
+                    if ((x <= xMax) && (x > endChord.getCenterLeft().x) && (chord
+                            .getTopStaff() == currentStaff)) {
+                        endChord = chord;
+                    }
+                }
+            }
+        }
+
+        boolean isContinuedIn (SystemInfo other)
+        {
+            // NOTA: from the last system of a page to the first system of the next page
+            return (other == system) || (other.getPrecedingInPage() == system) || ((other
+                    .getPrecedingInPage() == null) && (system.getFollowingInPage() == null));
+        }
+
+        Direction writeDashes (StartStopContinue type)
+        {
+            final Dashes pmDashes = factory.createDashes();
+            pmDashes.setType(type);
+            pmDashes.setNumber(number);
+
+            final DirectionType directionType = factory.createDirectionType();
+            directionType.setDashes(pmDashes);
+
+            final Direction direction = factory.createDirection();
+            direction.getDirectionType().add(directionType);
+            direction.setPlacement(placement);
+            insertStaffId(direction, staff);
+            current.pmMeasure.getNoteOrBackupOrForward().add(direction);
+
+            return direction;
+        }
+
+        void writeStop ()
+        {
+            if (stop == null) {
+                stop = writeDashes(StartStopContinue.STOP);
+                stopMeasure = current.pmMeasure;
             }
         }
     }
