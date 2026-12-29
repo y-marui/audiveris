@@ -3966,31 +3966,64 @@ public class PartwiseBuilder
         }
 
         /**
-         * Extend the line to the last chord of the current staff, that starts before the end
-         * of the sentence.
+         * Extend the line to the last chord covered by the sentence, unless it already goes
+         * at least as far.
          */
         final void extendTo (SentenceInter sentence)
         {
+            final AbstractChordInter chord = lastChordOf(sentence);
+
+            if ((system == current.system) && (chord.getCenterLeft().x <= endChord
+                    .getCenterLeft().x)) {
+                return;
+            }
+
             if (stop != null) {
                 stopMeasure.getNoteOrBackupOrForward().remove(stop);
                 stop = null;
             }
 
+            system = current.system;
+            endChord = chord;
+        }
+
+        /**
+         * Report the last chord of the current staff, that starts before the end of the sentence.
+         * If the music goes on in another staff of the part, the last such chord there.
+         */
+        private AbstractChordInter lastChordOf (SentenceInter sentence)
+        {
+            final AbstractChordInter first = current.note.getChord();
             final Staff currentStaff = current.note.getStaff();
             final int xMax = sentence.getBounds().x + sentence.getBounds().width;
-            system = current.system;
-            endChord = current.note.getChord();
+            AbstractChordInter last = first;
 
             for (Measure measure : current.measure.getPart().getMeasures()) {
                 for (AbstractChordInter chord : measure.getStandardChords()) {
                     final int x = chord.getCenterLeft().x;
 
-                    if ((x <= xMax) && (x > endChord.getCenterLeft().x) && (chord
+                    if ((x <= xMax) && (x > last.getCenterLeft().x) && (chord
                             .getTopStaff() == currentStaff)) {
-                        endChord = chord;
+                        last = chord;
                     }
                 }
             }
+
+            final Rational end = first.getEndTime();
+
+            if ((last == first) && (end != null)) {
+                for (AbstractChordInter chord : current.measure.getStandardChords()) {
+                    final int x = chord.getCenterLeft().x;
+
+                    if ((x <= xMax) && (x > last.getCenterLeft().x) && (chord
+                            .getTimeOffset() != null) && (chord.getTimeOffset().compareTo(
+                                    end) >= 0)) {
+                        last = chord;
+                    }
+                }
+            }
+
+            return last;
         }
 
         boolean isContinuedIn (SystemInfo other)
