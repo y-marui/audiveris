@@ -326,8 +326,8 @@ public class PartwiseBuilder
     /** Map of numbers for the complete wedges. */
     private final Map<WedgeInter, Integer> wedgeNumbers = new HashMap<>();
 
-    /** Map of the last wedge which goes on in the next system, by LogicalPart. */
-    private final Map<LogicalPart, BrokenWedge> brokenWedges = new HashMap<>();
+    /** Map of the last wedge which goes on in the next system, by LogicalPart and staff index. */
+    private final Map<LogicalPart, Map<Integer, BrokenWedge>> brokenWedges = new HashMap<>();
 
     /** Factory for ProxyMusic entities. */
     private final ObjectFactory factory = new ObjectFactory();
@@ -948,28 +948,35 @@ public class PartwiseBuilder
      * except the two halves of a wedge broken by a system break, which share their own number.
      *
      * @param wedge   the wedge to number
+     * @param staff   the staff where this wedge is written
      * @param pmWedge the start or the stop being written for this wedge
      * @return the wedge number, in the range 1 to 16
      */
     private int getWedgeNumber (WedgeInter wedge,
+                                Staff staff,
                                 Wedge pmWedge)
     {
+        final Map<Integer, BrokenWedge> partWedges = brokenWedges.computeIfAbsent(
+                current.logicalPart,
+                p -> new HashMap<>());
+        final int index = staff.getIndexInPart();
+
         if (wedge.getChord(RIGHT) == null) {
             if (isBroken(wedge, RIGHT)) {
-                brokenWedges.put(current.logicalPart, new BrokenWedge(wedge, pmWedge));
+                partWedges.put(index, new BrokenWedge(wedge, pmWedge));
             }
 
             return 15; // Start only
         }
 
         if (wedge.getChord(LEFT) == null) {
-            final BrokenWedge first = brokenWedges.get(current.logicalPart);
+            final BrokenWedge first = partWedges.get(index);
 
             if ((first == null) || !isContinuation(wedge, first.wedge)) {
                 return 16; // Stop only
             }
 
-            brokenWedges.remove(current.logicalPart);
+            partWedges.remove(index);
             final int number = nextWedgeNumber(wedge);
             first.pmWedge.setNumber(number);
 
@@ -1022,7 +1029,7 @@ public class PartwiseBuilder
      * previous system, perhaps at the end of the previous page.
      *
      * @param wedge the wedge without a start
-     * @param first the last wedge which goes on after its system, in the same part
+     * @param first the last wedge which goes on after its system, in the same staff of the part
      * @return true if so
      */
     private boolean isContinuation (WedgeInter wedge,
@@ -3581,7 +3588,7 @@ public class PartwiseBuilder
             pmWedge.setDefaultX(toTenths(refPoint.getX() - referenceNote.getCenterLeft().x));
 
             // Number
-            pmWedge.setNumber(getWedgeNumber(wedge, pmWedge));
+            pmWedge.setNumber(getWedgeNumber(wedge, staff, pmWedge));
 
             // Everything is OK
             directionType.setWedge(pmWedge);
