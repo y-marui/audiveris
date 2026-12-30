@@ -118,6 +118,8 @@ public class ReductionStep
 
             final int minFreeLength = (int) Math.rint(
                     constants.minStemFreeLengthRatio.getValue() * medianValue);
+            final int minGoodFreeLength = (int) Math.rint(
+                    constants.minGoodStemFreeLengthRatio.getValue() * medianValue);
 
             for (SystemInfo system : sheet.getSystems()) {
                 final SIGraph sig = system.getSig();
@@ -126,7 +128,10 @@ public class ReductionStep
                     final StemInter stem = (StemInter) s;
                     final Integer lg = stem.getFreeLength();
 
-                    if (lg != null && lg < minFreeLength) {
+                    // A good head must not be lost just because its stem looks a bit short
+                    if (lg != null && lg < minFreeLength && (lg < minGoodFreeLength
+                            || stem.getHeads().stream().noneMatch(
+                                    h -> h.getGrade() >= constants.minHeadGrade.getValue()))) {
                         logger.debug("Removing {} with too short free length {}", stem, lg);
                         stem.remove();
                         sig.contextualize();
@@ -211,6 +216,14 @@ public class ReductionStep
         private final Constant.Ratio minStemFreeLengthRatio = new Constant.Ratio(
                 0.67,
                 "Median ratio for detecting stems with too small free length");
+
+        private final Constant.Ratio minGoodStemFreeLengthRatio = new Constant.Ratio(
+                0.35,
+                "Minimum ratio of stem free length for a stem with a good head");
+
+        private final Constant.Ratio minHeadGrade = new Constant.Ratio(
+                0.45,
+                "Minimum head grade for keeping a stem with too small free length");
 
     }
 }
