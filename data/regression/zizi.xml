@@ -38,11 +38,11 @@
     <lyric-font font-family="Sans Serif" font-size="10"></lyric-font>
   </defaults>
   <credit page="1">
-    <credit-words default-x="504" default-y="696" font-family="serif" font-size="16">5 — MAM’ ZELLE ZlZl</credit-words>
+    <credit-words default-x="504" default-y="696" font-size="16">5 — MAM’ ZELLE ZlZl</credit-words>
   </credit>
   <credit page="1">
     <credit-type>composer</credit-type>
-    <credit-words default-x="1016" default-y="657" font-family="serif" font-size="12">Traditionnel Cajun</credit-words>
+    <credit-words default-x="1016" default-y="657" font-size="12">Traditionnel Cajun</credit-words>
   </credit>
   <part-list>
     <score-part id="P1">

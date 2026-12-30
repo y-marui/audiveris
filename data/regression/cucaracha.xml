@@ -38,14 +38,14 @@
     <lyric-font font-family="Sans Serif" font-size="10"></lyric-font>
   </defaults>
   <credit page="1">
-    <credit-words default-x="136" default-y="969" font-family="serif" font-size="10">26</credit-words>
+    <credit-words default-x="136" default-y="969" font-size="10">26</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="521" default-y="941" font-family="serif" font-size="15">29 - LA CUCARACHA</credit-words>
+    <credit-words default-x="521" default-y="941" font-size="15">29 - LA CUCARACHA</credit-words>
   </credit>
   <credit page="1">
     <credit-type>composer</credit-type>
-    <credit-words default-x="1043" default-y="883" font-family="serif" font-size="12">Amerlque du Sud</credit-words>
+    <credit-words default-x="1043" default-y="883" font-size="12">Amerlque du Sud</credit-words>
   </credit>
   <part-list>
     <score-part id="P1">
@@ -106,7 +106,7 @@
       </direction>
       <direction placement="above">
         <direction-type>
-          <words default-y="33" relative-x="-33" font-family="serif" font-size="10">Rapide et joyeux</words>
+          <words default-y="33" relative-x="-33" font-size="10">Rapide et joyeux</words>
         </direction-type>
         <staff>1</staff>
       </direction>

@@ -38,14 +38,14 @@
     <lyric-font font-family="Sans Serif" font-size="10"></lyric-font>
   </defaults>
   <credit page="1">
-    <credit-words default-x="1159" default-y="979" font-family="serif" font-size="10">31</credit-words>
+    <credit-words default-x="1159" default-y="979" font-size="10">31</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="476" default-y="934" font-family="serif" font-size="15" font-weight="bold">37 - CHULA PAROARA</credit-words>
+    <credit-words default-x="476" default-y="934" font-size="15" font-weight="bold">37 - CHULA PAROARA</credit-words>
   </credit>
   <credit page="1">
     <credit-type>composer</credit-type>
-    <credit-words default-x="1018" default-y="880" font-family="serif" font-size="11">Danse brésiljenne</credit-words>
+    <credit-words default-x="1018" default-y="880" font-size="11">Danse brésiljenne</credit-words>
   </credit>
   <part-list>
     <score-part id="P1">
@@ -100,13 +100,13 @@
       </attributes>
       <direction placement="above">
         <direction-type>
-          <words default-y="51" relative-x="-30" font-family="serif" font-size="10">propose</words>
+          <words default-y="51" relative-x="-30" font-size="10">propose</words>
         </direction-type>
         <staff>1</staff>
       </direction>
       <direction placement="above">
         <direction-type>
-          <words default-y="24" relative-x="-30" font-family="serif" font-size="10">Flﬁte et guitare</words>
+          <words default-y="24" relative-x="-30" font-size="10">Flﬁte et guitare</words>
         </direction-type>
         <staff>1</staff>
       </direction>

@@ -38,17 +38,17 @@
     <lyric-font font-family="Sans Serif" font-size="10"></lyric-font>
   </defaults>
   <credit page="1">
-    <credit-words default-x="548" default-y="938" font-family="serif" font-size="15" font-weight="bold">54 - BATUQUE</credit-words>
+    <credit-words default-x="548" default-y="938" font-size="15" font-weight="bold">54 - BATUQUE</credit-words>
   </credit>
   <credit page="1">
     <credit-type>composer</credit-type>
-    <credit-words default-x="1128" default-y="911" font-family="serif" font-size="11">Brésil</credit-words>
+    <credit-words default-x="1128" default-y="911" font-size="11">Brésil</credit-words>
   </credit>
   <credit page="1">
     <credit-words default-x="1040" default-y="465" font-family="sans-serif" font-style="italic" font-size="24">'(</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="490" default-y="120" font-family="serif" font-size="21" font-weight="bold">2413 4</credit-words>
+    <credit-words default-x="490" default-y="120" font-size="21" font-weight="bold">2413 4</credit-words>
   </credit>
   <part-list>
     <score-part id="P1">
@@ -101,7 +101,7 @@
       </attributes>
       <direction placement="above">
         <direction-type>
-          <words default-y="61" relative-x="-40" font-family="serif" font-size="10">Flﬁte et guitare</words>
+          <words default-y="61" relative-x="-40" font-size="10">Flﬁte et guitare</words>
         </direction-type>
         <staff>1</staff>
       </direction>

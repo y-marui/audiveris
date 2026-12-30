@@ -3611,13 +3611,9 @@ public class PartwiseBuilder
         FontInfo fontInfo = sentence.getMeanFont();
         formattedText.setFontSize("" + sentence.getExportedFontSize());
 
-        // Family
-        if (fontInfo.isSerif) {
-            formattedText.setFontFamily("serif");
-        } else if (fontInfo.isMonospaced) {
-            formattedText.setFontFamily("monospace");
-        } else {
-            formattedText.setFontFamily("sans-serif");
+        // Family, except for serif which is the default in notation programs
+        if (!fontInfo.isSerif) {
+            formattedText.setFontFamily(fontInfo.isMonospaced ? "monospace" : "sans-serif");
         }
 
         // Italic?
@@ -3640,13 +3636,9 @@ public class PartwiseBuilder
         FontInfo fontInfo = sentence.getMeanFont();
         formattedTextId.setFontSize("" + sentence.getExportedFontSize());
 
-        // Family
-        if (fontInfo.isSerif) {
-            formattedTextId.setFontFamily("serif");
-        } else if (fontInfo.isMonospaced) {
-            formattedTextId.setFontFamily("monospace");
-        } else {
-            formattedTextId.setFontFamily("sans-serif");
+        // Family, except for serif which is the default in notation programs
+        if (!fontInfo.isSerif) {
+            formattedTextId.setFontFamily(fontInfo.isMonospaced ? "monospace" : "sans-serif");
         }
 
         // Italic?

@@ -44,22 +44,22 @@
   </credit>
   <credit page="1">
     <credit-type>lyricist</credit-type>
-    <credit-words default-x="307" default-y="1870" font-family="serif" font-style="italic" font-size="11">Poe's ie de</credit-words>
+    <credit-words default-x="307" default-y="1870" font-style="italic" font-size="11">Poe's ie de</credit-words>
   </credit>
   <credit page="1">
     <credit-type>composer</credit-type>
-    <credit-words default-x="1190" default-y="1828" font-family="serif" font-size="15">CHARLES NEVEU</credit-words>
+    <credit-words default-x="1190" default-y="1828" font-size="15">CHARLES NEVEU</credit-words>
   </credit>
   <credit page="1">
     <credit-type>lyricist</credit-type>
-    <credit-words default-x="224" default-y="1826" font-family="serif" font-size="15">ANDRE BONNEFF 4</credit-words>
+    <credit-words default-x="224" default-y="1826" font-size="15">ANDRE BONNEFF 4</credit-words>
   </credit>
   <credit page="1">
     <credit-type>composer</credit-type>
-    <credit-words default-x="1360" default-y="1738" font-family="serif" font-size="14">Animate</credit-words>
+    <credit-words default-x="1360" default-y="1738" font-size="14">Animate</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="202" default-y="1027" font-family="serif" font-style="italic" font-size="7">/</credit-words>
+    <credit-words default-x="202" default-y="1027" font-style="italic" font-size="7">/</credit-words>
   </credit>
   <part-list>
     <score-part id="P1">
@@ -624,7 +624,7 @@
       </note>
       <direction placement="above">
         <direction-type>
-          <words default-y="14" relative-x="-20" font-family="serif" font-size="14">Rit.</words>
+          <words default-y="14" relative-x="-20" font-size="14">Rit.</words>
         </direction-type>
       </direction>
       <note default-x="225">
@@ -665,7 +665,7 @@
     <measure number="14" width="260">
       <direction placement="above">
         <direction-type>
-          <words default-y="14" relative-x="-22" font-family="serif" font-size="13">Tempo</words>
+          <words default-y="14" relative-x="-22" font-size="13">Tempo</words>
         </direction-type>
       </direction>
       <note default-x="30">
@@ -805,7 +805,7 @@
       </attributes>
       <direction placement="above">
         <direction-type>
-          <words default-y="13" relative-x="49" font-family="serif" font-size="14">Express.</words>
+          <words default-y="13" relative-x="49" font-size="14">Express.</words>
         </direction-type>
         <staff>1</staff>
       </direction>
@@ -2418,7 +2418,7 @@
       </direction>
       <direction placement="above">
         <direction-type>
-          <words default-y="22" relative-x="-36" font-family="serif" font-size="14">Rit.</words>
+          <words default-y="22" relative-x="-36" font-size="14">Rit.</words>
         </direction-type>
         <staff>1</staff>
       </direction>
