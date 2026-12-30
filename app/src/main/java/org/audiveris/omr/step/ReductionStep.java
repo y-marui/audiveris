@@ -126,7 +126,9 @@ public class ReductionStep
                     final StemInter stem = (StemInter) s;
                     final Integer lg = stem.getFreeLength();
 
-                    if (lg != null && lg < minFreeLength) {
+                    // A good head must not be lost just because its stem looks short
+                    if (lg != null && lg < minFreeLength && stem.getHeads().stream().noneMatch(
+                            Inter::isGood)) {
                         logger.debug("Removing {} with too short free length {}", stem, lg);
                         stem.remove();
                         sig.contextualize();
