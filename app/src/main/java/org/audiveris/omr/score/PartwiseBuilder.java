@@ -1758,7 +1758,8 @@ public class PartwiseBuilder
                 directionType.getWordsOrSymbol().add(pmWords);
 
                 // Sound tempo based on tempo word
-                if (isFirst.part && givesTempo(sentence)) {
+                if (isFirst.part && (sentence.getRole() == TextRole.Tempo)
+                        && givesTempo(sentence)) {
                     final Sound sound = factory.createSound();
                     sound.setTempo(new BigDecimal(TempoWords.getTempo(content)));
                     direction.setSound(sound);
