@@ -3211,8 +3211,13 @@ public class PartwiseBuilder
             FormattedText creditWords = factory.createFormattedText();
             creditWords.setValue(sentence.getValue());
 
-            // Font information
+            // Font information, with the serif family kept: a program may lay out the credits itself,
+            // and another font can then make them overlap
             setFontInfo(creditWords, sentence);
+
+            if (creditWords.getFontFamily() == null) {
+                creditWords.setFontFamily("serif");
+            }
 
             // Position is relative to sheet (with margins!)
             Point2D pt = sentence.getLocation();

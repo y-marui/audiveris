@@ -37,35 +37,35 @@
     <lyric-font font-family="Sans Serif" font-size="10"></lyric-font>
   </defaults>
   <credit page="1">
-    <credit-words default-x="166" default-y="1002" font-size="11" font-weight="bold">48</credit-words>
+    <credit-words default-x="166" default-y="1002" font-family="serif" font-size="11" font-weight="bold">48</credit-words>
   </credit>
   <credit page="1">
     <credit-type>composer</credit-type>
-    <credit-words default-x="1012" default-y="982" font-size="12" font-weight="bold">Joachim VAN den HOVE</credit-words>
+    <credit-words default-x="1012" default-y="982" font-family="serif" font-size="12" font-weight="bold">Joachim VAN den HOVE</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="1094" default-y="956" font-size="12">(1567-1620)</credit-words>
+    <credit-words default-x="1094" default-y="956" font-family="serif" font-size="12">(1567-1620)</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="1055" default-y="927" font-style="italic" font-size="13">Luthiste ﬂamand</credit-words>
+    <credit-words default-x="1055" default-y="927" font-family="serif" font-style="italic" font-size="13">Luthiste ﬂamand</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="264" default-y="902" font-style="italic" font-size="12">m</credit-words>
+    <credit-words default-x="264" default-y="902" font-family="serif" font-style="italic" font-size="12">m</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="510" default-y="902" font-style="italic" font-size="11" font-weight="bold">a</credit-words>
+    <credit-words default-x="510" default-y="902" font-family="serif" font-style="italic" font-size="11" font-weight="bold">a</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="604" default-y="902" font-size="8" font-weight="bold">B1</credit-words>
+    <credit-words default-x="604" default-y="902" font-family="serif" font-size="8" font-weight="bold">B1</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="408" default-y="592" font-style="italic" font-size="13">P</credit-words>
+    <credit-words default-x="408" default-y="592" font-family="serif" font-style="italic" font-size="13">P</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="1192" default-y="537" font-size="9" font-weight="bold">4</credit-words>
+    <credit-words default-x="1192" default-y="537" font-family="serif" font-size="9" font-weight="bold">4</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="526" default-y="404" font-style="italic" font-size="10" font-weight="bold">a</credit-words>
+    <credit-words default-x="526" default-y="404" font-family="serif" font-style="italic" font-size="10" font-weight="bold">a</credit-words>
   </credit>
   <part-list>
     <score-part id="P1">
@@ -987,7 +987,7 @@
     <measure number="9" width="386">
       <direction placement="above">
         <direction-type>
-          <words default-y="30" relative-x="4" font-style="italic" font-size="12">m</words>
+          <words default-y="30" relative-x="4" font-family="serif" font-style="italic" font-size="12">m</words>
         </direction-type>
       </direction>
       <note default-x="20">

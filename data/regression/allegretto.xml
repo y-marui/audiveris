@@ -40,83 +40,83 @@
     <lyric-font font-family="Sans Serif" font-size="10"></lyric-font>
   </defaults>
   <credit page="1">
-    <credit-words default-x="179" default-y="1061" font-size="11">38</credit-words>
+    <credit-words default-x="179" default-y="1061" font-family="serif" font-size="11">38</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="574" default-y="1009" font-size="15" font-weight="bold">44 — ALLEGRETTO</credit-words>
+    <credit-words default-x="574" default-y="1009" font-family="serif" font-size="15" font-weight="bold">44 — ALLEGRETTO</credit-words>
   </credit>
   <credit page="1">
     <credit-type>composer</credit-type>
-    <credit-words default-x="1091" default-y="982" font-size="10" font-weight="bold">Ch. H. RINCK</credit-words>
+    <credit-words default-x="1091" default-y="982" font-family="serif" font-size="10" font-weight="bold">Ch. H. RINCK</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="611" default-y="842" font-size="9">m</credit-words>
+    <credit-words default-x="611" default-y="842" font-family="serif" font-size="9">m</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="990" default-y="825" font-size="11" font-weight="bold">1</credit-words>
+    <credit-words default-x="990" default-y="825" font-family="serif" font-size="11" font-weight="bold">1</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="398" default-y="809" font-size="9">4</credit-words>
+    <credit-words default-x="398" default-y="809" font-family="serif" font-size="9">4</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="398" default-y="742" font-size="8" font-weight="bold">p p</credit-words>
+    <credit-words default-x="398" default-y="742" font-family="serif" font-size="8" font-weight="bold">p p</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="594" default-y="664" font-size="9">4</credit-words>
+    <credit-words default-x="594" default-y="664" font-family="serif" font-size="9">4</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="851" default-y="655" font-size="11">II</credit-words>
+    <credit-words default-x="851" default-y="655" font-family="serif" font-size="11">II</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="336" default-y="600" font-size="9">1</credit-words>
+    <credit-words default-x="336" default-y="600" font-family="serif" font-size="9">1</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="854" default-y="577" font-size="9">1</credit-words>
+    <credit-words default-x="854" default-y="577" font-family="serif" font-size="9">1</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="313" default-y="540" font-size="8" font-weight="bold">0</credit-words>
+    <credit-words default-x="313" default-y="540" font-family="serif" font-size="8" font-weight="bold">0</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="400" default-y="474" font-size="9">4</credit-words>
+    <credit-words default-x="400" default-y="474" font-family="serif" font-size="9">4</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="330" default-y="465" font-size="16">pp</credit-words>
+    <credit-words default-x="330" default-y="465" font-family="serif" font-size="16">pp</credit-words>
   </credit>
   <credit page="1">
     <credit-words default-x="424" default-y="461" font-family="sans-serif" font-size="8">0</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="721" default-y="460" font-size="20">134</credit-words>
+    <credit-words default-x="721" default-y="460" font-family="serif" font-size="20">134</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="945" default-y="451" font-size="16">42</credit-words>
+    <credit-words default-x="945" default-y="451" font-family="serif" font-size="16">42</credit-words>
   </credit>
   <credit page="1">
     <credit-words default-x="601" default-y="408" font-family="sans-serif" font-size="11">V</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="664" default-y="404" font-size="11">III</credit-words>
+    <credit-words default-x="664" default-y="404" font-family="serif" font-size="11">III</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="761" default-y="400" font-size="11" font-weight="bold">I</credit-words>
+    <credit-words default-x="761" default-y="400" font-family="serif" font-size="11" font-weight="bold">I</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="840" default-y="374" font-size="8">3</credit-words>
+    <credit-words default-x="840" default-y="374" font-family="serif" font-size="8">3</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="877" default-y="372" font-size="9" font-weight="bold">0</credit-words>
+    <credit-words default-x="877" default-y="372" font-family="serif" font-size="9" font-weight="bold">0</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="596" default-y="304" font-size="9">m</credit-words>
+    <credit-words default-x="596" default-y="304" font-family="serif" font-size="9">m</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="432" default-y="129" font-size="12">o 1 3</credit-words>
+    <credit-words default-x="432" default-y="129" font-family="serif" font-size="12">o 1 3</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="620" default-y="122" font-size="17">_ DUO (Extrait)</credit-words>
+    <credit-words default-x="620" default-y="122" font-family="serif" font-size="17">_ DUO (Extrait)</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="1101" default-y="96" font-size="10" font-weight="bold">BOISMORTIER</credit-words>
+    <credit-words default-x="1101" default-y="96" font-family="serif" font-size="10" font-weight="bold">BOISMORTIER</credit-words>
   </credit>
   <part-list>
     <score-part id="P1">
@@ -1316,7 +1316,7 @@
       </note>
       <direction placement="below">
         <direction-type>
-          <words default-y="-68" relative-x="-50" font-size="9" font-weight="bold">31 2 CI'6'SC.</words>
+          <words default-y="-68" relative-x="-50" font-family="serif" font-size="9" font-weight="bold">31 2 CI'6'SC.</words>
         </direction-type>
         <staff>1</staff>
       </direction>
@@ -1952,7 +1952,7 @@
       </note>
       <direction placement="above">
         <direction-type>
-          <words default-y="23" relative-x="33" font-size="18">4</words>
+          <words default-y="23" relative-x="33" font-family="serif" font-size="18">4</words>
         </direction-type>
         <staff>1</staff>
       </direction>
@@ -2058,7 +2058,7 @@
       </note>
       <direction placement="above">
         <direction-type>
-          <words default-y="18" relative-x="-29" font-size="9" font-weight="bold">4 2</words>
+          <words default-y="18" relative-x="-29" font-family="serif" font-size="9" font-weight="bold">4 2</words>
         </direction-type>
         <staff>1</staff>
       </direction>

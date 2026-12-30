@@ -40,24 +40,24 @@
     <lyric-font font-family="Sans Serif" font-size="10"></lyric-font>
   </defaults>
   <credit page="1">
-    <credit-words default-x="555" default-y="1507" font-size="18" font-weight="bold">Invention 5</credit-words>
+    <credit-words default-x="555" default-y="1507" font-family="serif" font-size="18" font-weight="bold">Invention 5</credit-words>
   </credit>
   <credit page="1">
     <credit-type>composer</credit-type>
-    <credit-words default-x="845" default-y="1475" font-size="10" font-weight="bold">Johann Sebastian Bach (1685-1750)</credit-words>
+    <credit-words default-x="845" default-y="1475" font-family="serif" font-size="10" font-weight="bold">Johann Sebastian Bach (1685-1750)</credit-words>
   </credit>
   <credit page="1">
     <credit-type>composer</credit-type>
-    <credit-words default-x="1113" default-y="1434" font-size="10" font-weight="bold">BWV776</credit-words>
+    <credit-words default-x="1113" default-y="1434" font-family="serif" font-size="10" font-weight="bold">BWV776</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="89" default-y="541" font-size="8" font-weight="bold">12</credit-words>
+    <credit-words default-x="89" default-y="541" font-family="serif" font-size="8" font-weight="bold">12</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="90" default-y="338" font-size="7" font-weight="bold">15</credit-words>
+    <credit-words default-x="90" default-y="338" font-family="serif" font-size="7" font-weight="bold">15</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="578" default-y="109" font-size="10" font-weight="bold">Public Domain</credit-words>
+    <credit-words default-x="578" default-y="109" font-family="serif" font-size="10" font-weight="bold">Public Domain</credit-words>
   </credit>
   <part-list>
     <score-part id="P1">

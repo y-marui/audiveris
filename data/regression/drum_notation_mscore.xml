@@ -40,14 +40,14 @@
   </defaults>
   <credit page="1">
     <credit-type>lyricist</credit-type>
-    <credit-words default-x="164" default-y="1646" font-size="16">Drum Kit</credit-words>
+    <credit-words default-x="164" default-y="1646" font-family="serif" font-size="16">Drum Kit</credit-words>
   </credit>
   <credit page="1">
-    <credit-words default-x="524" default-y="1634" font-size="25">Audiveris Test</credit-words>
+    <credit-words default-x="524" default-y="1634" font-family="serif" font-size="25">Audiveris Test</credit-words>
   </credit>
   <credit page="1">
     <credit-type>composer</credit-type>
-    <credit-words default-x="1146" default-y="1571" font-size="12">uqs</credit-words>
+    <credit-words default-x="1146" default-y="1571" font-family="serif" font-size="12">uqs</credit-words>
   </credit>
   <part-list>
     <score-part id="P1">
