@@ -195,6 +195,7 @@ A sentence role can be set to any value among:
 - EndingText
 - Rehearsal
 - ___Metronome___
+- Tempo
 
 Since the 5.2 release, in all cases, we can manually modify the sentence role afterwards,
 from any role to any other role.
@@ -225,7 +226,8 @@ from `Lyrics`, `ChordName`, `Rehearsal` and `Metronome`.
 Following an OCR recognition (`Texts` step or manual OCR), the role of each resulting 
 _plain_ sentence is precised.
 Based on a bunch of heuristics, the engine tries to further distinguish between plain roles
-like: direction, part name , title, composer, lyricist, etc.
+like: direction, tempo (a direction that starts with a usual tempo word, such as "Allegro"),
+part name, title, composer, lyricist, etc.
 
 ### Rehearsal mark
 

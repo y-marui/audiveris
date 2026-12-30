@@ -86,7 +86,9 @@ public enum TextRole
     /** Repeat count, such as "x4" or "4x". */
     RepeatCount,
     /** Metronome mark, such as "quarter = value". */
-    Metronome;
+    Metronome,
+    /** Tempo mark in words, such as "Allegro". */
+    Tempo;
 
     private static final Constants constants = new Constants();
 
@@ -170,6 +172,20 @@ public enum TextRole
     }
 
     //~ Static Methods -----------------------------------------------------------------------------
+
+    //-------------//
+    // directionOf //
+    //-------------//
+    /**
+     * Report the precise role of a line recognized as a playing instruction.
+     *
+     * @param line the sentence
+     * @return Tempo if the line starts with a tempo word, Direction otherwise
+     */
+    private static TextRole directionOf (TextLine line)
+    {
+        return (TempoWords.getTempo(line.getValue()) != null) ? Tempo : Direction;
+    }
 
     //-------//
     // guess //
@@ -304,7 +320,7 @@ public enum TextRole
                         if (isAllChords) {
                             return ChordName;
                         } else {
-                            return Direction;
+                            return directionOf(line);
                         }
                     } else if (pageCentered) { // Title, Number
                         if (highText) {
@@ -321,7 +337,7 @@ public enum TextRole
                             && (switches.getValue(ProcessingSwitch.lyricsAboveStaff))) {
                         return Lyrics;
                     } else {
-                        return Direction;
+                        return directionOf(line);
                     }
                 }
 
@@ -351,7 +367,7 @@ public enum TextRole
                                         && switches.getValue(ProcessingSwitch.lyricsAboveStaff)))) {
                     return Lyrics;
                 } else if (!tinySentence) {
-                    return Direction;
+                    return directionOf(line);
                 }
 
             case BELOW_STAVES: // Copyright, Lyrics for single-staff part, Direction
@@ -360,7 +376,7 @@ public enum TextRole
                 }
 
                 if (isMainlyItalic) {
-                    return Direction;
+                    return directionOf(line);
                 }
 
                 if (pageCentered && shortSentence && lastSystem && farFromStaff) {

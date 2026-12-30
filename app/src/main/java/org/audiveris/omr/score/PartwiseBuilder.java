@@ -104,6 +104,7 @@ import org.audiveris.omr.sig.relation.OctaveShiftChordRelation;
 import org.audiveris.omr.sig.relation.Relation;
 import org.audiveris.omr.sig.relation.SlurHeadRelation;
 import org.audiveris.omr.text.FontInfo;
+import org.audiveris.omr.text.TempoWords;
 import org.audiveris.omr.text.TextRole;
 import static org.audiveris.omr.text.TextRole.*;
 import org.audiveris.omr.ui.symbol.TextFont;
@@ -1110,6 +1111,46 @@ public class PartwiseBuilder
         }
     }
 
+    //------------//
+    // givesTempo //
+    //------------//
+    /**
+     * Check whether the provided sentence gives the tempo at its time in the system.
+     * <p>
+     * It is the first tempo mark in words in the current part, unless there is a metronome mark in
+     * any part.
+     *
+     * @param sentence the provided sentence, linked to the current note
+     * @return true if so
+     */
+    private boolean givesTempo (SentenceInter sentence)
+    {
+        final AbstractChordInter chord = current.note.getChord();
+        final Rational time = chord.getTimeOffset();
+        final SIGraph sig = sentence.getSig();
+        SentenceInter first = null;
+
+        for (AbstractChordInter ch : chord.getMeasure().getStack().getStandardChords()) {
+            if ((ch == chord) || ((time != null) && time.equals(ch.getTimeOffset()))) {
+                for (Relation rel : sig.getRelations(ch, ChordSentenceRelation.class)) {
+                    final SentenceInter other = (SentenceInter) sig.getOppositeInter(ch, rel);
+
+                    if (other instanceof MetronomeInter) {
+                        return false;
+                    }
+
+                    if ((first == null) && (ch.getMeasure() == chord.getMeasure())
+                            && (other.getRole() == TextRole.Tempo)
+                            && (TempoWords.getTempo(other.getValue()) != null)) {
+                        first = other;
+                    }
+                }
+            }
+        }
+
+        return first == sentence;
+    }
+
     //---------------//
     // insertStaffId //
     //---------------//
@@ -1715,6 +1756,13 @@ public class PartwiseBuilder
                 setFontInfo(pmWords, sentence);
 
                 directionType.getWordsOrSymbol().add(pmWords);
+
+                // Sound tempo based on tempo word
+                if (isFirst.part && givesTempo(sentence)) {
+                    final Sound sound = factory.createSound();
+                    sound.setTempo(new BigDecimal(TempoWords.getTempo(content)));
+                    direction.setSound(sound);
+                }
             }
 
             // Everything is now OK

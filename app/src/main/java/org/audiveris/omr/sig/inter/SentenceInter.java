@@ -444,7 +444,7 @@ public class SentenceInter
                     }
                 }
 
-                case Direction -> {
+                case Direction, Tempo -> {
                     if (!sig.hasRelation(this, ChordSentenceRelation.class)) {
                         // Map sentence with proper chord, preferably above for a direction
                         final MeasureStack stack = system.getStackAt(location);
@@ -738,8 +738,9 @@ public class SentenceInter
                         wInter -> sig.getRelations(wInter, ChordSyllableRelation.class).forEach(
                                 rel -> sig.removeEdge(rel)));
 
-                case Direction, Metronome -> sig.getRelations(this, ChordSentenceRelation.class)
-                        .forEach(rel -> sig.removeEdge(rel));
+                case Direction, Metronome, Tempo -> //
+                        sig.getRelations(this, ChordSentenceRelation.class).forEach(
+                                rel -> sig.removeEdge(rel));
 
                 case PartName -> {
                     // Look for proper part
