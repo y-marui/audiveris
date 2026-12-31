@@ -25,7 +25,7 @@ import org.audiveris.omr.constant.Constant;
 import org.audiveris.omr.constant.ConstantSet;
 import org.audiveris.omr.glyph.Glyph;
 import org.audiveris.omr.glyph.GlyphIndex;
-import org.audiveris.omr.glyph.Shape;
+import org.audiveris.omr.glyph.ShapeSet;
 import org.audiveris.omr.sheet.Sheet;
 import org.audiveris.omr.sheet.StaffLine;
 import org.audiveris.omr.sheet.SystemInfo;
@@ -133,7 +133,7 @@ public class ReductionStep
                     // Void heads need a longer stem, because of the digits of time signatures
                     if (lg != null && lg < minFreeLength && stem.getHeads().stream().noneMatch(
                             h -> h.getGrade() >= constants.minHeadGrade.getValue()
-                                    && (h.getShape() != Shape.NOTEHEAD_VOID
+                                    && (!ShapeSet.HalfHeads.contains(h.getShape())
                                             || lg >= minVoidFreeLength))) {
                         logger.debug("Removing {} with too short free length {}", stem, lg);
                         stem.remove();
