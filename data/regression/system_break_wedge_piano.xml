@@ -179,7 +179,7 @@
     <measure number="2" width="507">
       <direction placement="below">
         <direction-type>
-          <wedge type="crescendo" number="1" spread="0" default-x="0" default-y="-56"></wedge>
+          <wedge type="crescendo" number="1" default-x="0" default-y="-56"></wedge>
         </direction-type>
         <staff>2</staff>
       </direction>
@@ -207,7 +207,7 @@
       </note>
       <direction placement="below">
         <direction-type>
-          <wedge type="crescendo" number="2" spread="0" default-x="0" default-y="-53"></wedge>
+          <wedge type="crescendo" number="2" default-x="0" default-y="-53"></wedge>
         </direction-type>
         <staff>1</staff>
       </direction>
@@ -317,7 +317,7 @@
       </note>
       <direction>
         <direction-type>
-          <wedge type="stop" number="3" spread="0" default-x="13"></wedge>
+          <wedge type="stop" number="3" default-x="13"></wedge>
         </direction-type>
         <staff>1</staff>
       </direction>

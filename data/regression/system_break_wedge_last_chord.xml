@@ -608,7 +608,7 @@
       </note>
       <direction placement="below">
         <direction-type>
-          <wedge type="crescendo" number="15" spread="0" default-x="17" default-y="-53"></wedge>
+          <wedge type="crescendo" number="15" default-x="17" default-y="-53"></wedge>
         </direction-type>
       </direction>
       <note default-x="60">

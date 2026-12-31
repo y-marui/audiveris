@@ -77,7 +77,7 @@
       </attributes>
       <direction placement="below">
         <direction-type>
-          <wedge type="crescendo" number="15" spread="0" default-x="0" default-y="-75"></wedge>
+          <wedge type="crescendo" number="15" default-x="0" default-y="-75"></wedge>
         </direction-type>
       </direction>
       <note default-x="86">
@@ -178,7 +178,7 @@
       </note>
       <direction placement="below">
         <direction-type>
-          <wedge type="crescendo" number="1" spread="0" default-x="-1" default-y="-69"></wedge>
+          <wedge type="crescendo" number="1" default-x="-1" default-y="-69"></wedge>
         </direction-type>
       </direction>
       <note default-x="240">
@@ -299,7 +299,7 @@
       </note>
       <direction>
         <direction-type>
-          <wedge type="stop" number="2" spread="0" default-x="13"></wedge>
+          <wedge type="stop" number="2" default-x="13"></wedge>
         </direction-type>
       </direction>
       <note default-x="272">
@@ -391,7 +391,7 @@
       </note>
       <direction>
         <direction-type>
-          <wedge type="stop" number="16" spread="0" default-x="9"></wedge>
+          <wedge type="stop" number="16" default-x="9"></wedge>
         </direction-type>
       </direction>
       <note default-x="140">
@@ -492,7 +492,7 @@
       </note>
       <direction placement="below">
         <direction-type>
-          <wedge type="crescendo" number="15" spread="0" default-x="4" default-y="-76"></wedge>
+          <wedge type="crescendo" number="15" default-x="4" default-y="-76"></wedge>
         </direction-type>
       </direction>
       <note default-x="190">
